@@ -13,6 +13,20 @@
                └─────────┘
 ```
 
+## 一键安装（推荐）
+
+把 `dist/installer/iPhoneCastControl-Setup.exe` 发给朋友即可。安装器包含控制程序、
+ESP32-C3 烧录助手和固件；安装结束时可自动安装 UxPlay、Bonjour 并配置防火墙。
+首次使用按 `QUICKSTART.md` 完成固件烧录和 iPhone 蓝牙配对。
+
+也可分享免安装包 `dist/iPhoneCastControl-1.0.0-win64.zip`。
+
+从源码重建发布包：
+
+```powershell
+.\scripts\build_release.ps1
+```
+
 ## 目录结构
 
 | 路径 | 说明 |
@@ -20,6 +34,8 @@
 | `firmware/esp32c3_ble_hid/` | ESP32-C3 固件:串口指令 → BLE 鼠标/键盘 |
 | `pc/integrated_control.py` | 覆盖 UxPlay 画面的透明鼠标键盘控制层 |
 | `pc/trackpad.py` | 旧版独立虚拟触控板程序 |
+| `scripts/build_release.ps1` | 构建 EXE、ZIP 和安装器 |
+| `installer/` | Inno Setup 安装包配置 |
 
 ---
 
@@ -28,10 +44,8 @@
 1. 安装 [Arduino IDE](https://www.arduino.cc/en/software),在 **文件 → 首选项 → 附加开发板管理器网址** 填入:
    `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
    然后在 **开发板管理器** 搜索安装 `esp32 by Espressif`。
-2. 安装两个库:
-   - **NimBLE-Arduino**:库管理器直接搜索安装。
-   - **ESP32BLECombo**:从 <https://github.com/kokofixcomputers/ESP32BLECombo>
-     下载 ZIP,通过 **项目 → 导入库 → 添加 .ZIP 库** 安装。
+2. 在库管理器安装 **NimBLE-Arduino 2.x**。固件已内置 HID 描述符和
+   串口桥接实现，不再依赖经过修改的第三方 HID 组合库。
 3. 合宙经典版开发板选择 **AirM2M CORE ESP32C3**，USB CDC 保持 Disabled（串口由 CH343 提供）。
 4. 打开 `firmware/esp32c3_ble_hid/esp32c3_ble_hid.ino`,连接开发板,点烧录。
    如果烧录失败,按住板上 **BOOT** 键再插 USB 进入下载模式。
@@ -53,7 +67,8 @@
 2. 按 UxPlay 的 [Windows 说明](https://github.com/FDH2/UxPlay#windows) 获取程序(可用 MSYS2 构建,或下载社区打包的 exe)。
 3. 运行 `uxplay`,然后 iPhone 下拉控制中心 → **屏幕镜像** → 选择 UxPlay,画面就出现在 Windows 上。
 
-> 前提:iPhone 和电脑连**同一个 WiFi**。如果嫌 UxPlay 配置麻烦,
+> 前提:iPhone 必须连接 WiFi；电脑可以使用同一路由器的有线网络。
+> 两者必须在同一局域网，且未启用访客网络/AP 隔离。如果嫌 UxPlay 配置麻烦,
 > 也可以用 5KPlayer、AirServer 等现成软件,投屏部分和本项目相互独立。
 
 ## 第四步:运行投屏控制一体化程序

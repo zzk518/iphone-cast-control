@@ -7,11 +7,13 @@
 import argparse
 import ctypes
 import os
+import shutil
 import subprocess
 import sys
 import time
 import tkinter as tk
 from ctypes import wintypes
+from tkinter import messagebox
 
 import serial
 
@@ -141,6 +143,14 @@ def uxplay_is_running():
 
 def locate_uxplay():
     candidates = [
+        shutil.which("uxplay.exe"),
+        os.path.join(
+            os.environ.get("LOCALAPPDATA", ""),
+            "Microsoft",
+            "WinGet",
+            "Links",
+            "uxplay.exe",
+        ),
         os.path.join(
             os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
             "uxplay-windows",
@@ -156,7 +166,7 @@ def locate_uxplay():
             "uxplay.exe",
         ),
     ]
-    return next((path for path in candidates if os.path.isfile(path)), None)
+    return next((path for path in candidates if path and os.path.isfile(path)), None)
 
 
 class IntegratedControl:
@@ -494,12 +504,22 @@ def main():
 
     port = args.port or find_esp32_port()
     if not port:
-        print("未找到 ESP32 串口，请使用 --port COM3 指定。")
+        root = tk.Tk()
+        root.withdraw()
+        messagebox.showerror(
+            "iPhone 投屏控制",
+            "未找到 ESP32 串口。\n请连接设备并检查 USB 数据线或 CH343 驱动。",
+            parent=root,
+        )
+        root.destroy()
         sys.exit(1)
     try:
         link = Link(port)
     except serial.SerialException as exc:
-        print(f"打开串口失败: {exc}")
+        root = tk.Tk()
+        root.withdraw()
+        messagebox.showerror("iPhone 投屏控制", f"打开串口失败：\n{exc}", parent=root)
+        root.destroy()
         sys.exit(1)
 
     IntegratedControl(link, args.sensitivity, args.uxplay).run()
